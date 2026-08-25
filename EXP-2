@@ -1,0 +1,65 @@
+import numpy as np
+
+np.random.seed(42)
+
+# 5 advertisements
+true_click_rates = [0.10, 0.20, 0.15, 0.30, 0.25]
+
+n_ads = 5
+total_users = 10000
+
+counts = np.zeros(n_ads)
+rewards = np.zeros(n_ads)
+
+total_reward = 0
+
+for t in range(1, total_users + 1):
+
+    # Try every advertisement once
+    if t <= n_ads:
+        ad = t - 1
+
+    else:
+        ucb_values = []
+
+        for i in range(n_ads):
+
+            average_reward = rewards[i] / counts[i]
+
+            confidence = np.sqrt(
+                (2 * np.log(t)) / counts[i]
+            )
+
+            ucb = average_reward + confidence
+
+            ucb_values.append(ucb)
+
+        ad = np.argmax(ucb_values)
+
+    # Simulate customer click
+    click = np.random.binomial(1, true_click_rates[ad])
+
+    counts[ad] += 1
+    rewards[ad] += click
+
+    total_reward += click
+
+print("Advertisement Results")
+
+
+for i in range(n_ads):
+
+    ctr = rewards[i] / counts[i]
+
+    print(
+        f"Ad {i+1}: "
+        f"Shown = {int(counts[i])}, "
+        f"Clicks = {int(rewards[i])}, "
+        f"CTR = {ctr:.3f}"
+    )
+
+print("\nTotal Clicks:", int(total_reward))
+
+best_ad = np.argmax(rewards / counts)
+
+print("Best Advertisement:", best_ad + 1)
