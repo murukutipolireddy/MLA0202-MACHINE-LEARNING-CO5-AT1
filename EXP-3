@@ -1,0 +1,47 @@
+import pandas as pd
+import numpy as np
+
+np.random.seed(42)
+
+# Create a sample healthcare dataset
+n = 100000
+
+data = pd.DataFrame({
+    "Age": np.random.randint(18, 80, n),
+    "Gender": np.random.choice(
+        ["Male", "Female"], n
+    ),
+    "Disease": np.random.choice(
+        ["No Disease", "Disease"],
+        n,
+        p=[0.8, 0.2]
+    )
+})
+
+print("Original Dataset")
+print(data["Disease"].value_counts())
+
+# Stratified sampling
+sample_size = 10000
+
+sample = data.groupby("Disease", group_keys=False).apply(
+    lambda x: x.sample(
+        int(sample_size * len(x) / len(data)),
+        random_state=42
+    )
+)
+
+print("\nSample Dataset")
+print(sample["Disease"].value_counts())
+
+# Compare percentages
+
+print("\nOriginal Percentage:")
+print(
+    data["Disease"].value_counts(normalize=True) * 100
+)
+
+print("\nSample Percentage:")
+print(
+    sample["Disease"].value_counts(normalize=True) * 100
+)
